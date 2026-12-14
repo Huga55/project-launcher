@@ -3,19 +3,57 @@
   "version": "1.0.0",
   "private": true,
   "description": "A lightweight desktop launcher for local development projects",
+  "author": "Huga55",
+  "license": "UNLICENSED",
   "main": "dist/main/main.js",
   "scripts": {
     "dev": "npm run build:main && npm run typecheck && concurrently -k \"vite --host 127.0.0.1 --strictPort\" \"wait-on http://127.0.0.1:5173 && cross-env VITE_DEV_SERVER_URL=http://127.0.0.1:5173 electron .\"",
     "build": "npm run build:main && npm run typecheck && vite build",
     "build:main": "tsc -p tsconfig.main.json",
     "typecheck": "tsc -p tsconfig.json",
-    "start": "electron ."
+    "start": "electron .",
+    "dist": "npm run build && electron-builder --win nsis --publish never",
+    "dist:dir": "npm run build && electron-builder --win --dir --publish never"
+  },
+  "build": {
+    "appId": "com.huga55.projectlauncher",
+    "productName": "Project Launcher",
+    "copyright": "Copyright © 2026 Huga55",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "dist/**/*",
+      "package.json"
+    ],
+    "win": {
+      "icon": "build/icon.png",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Project Launcher",
+      "artifactName": "Project-Launcher-Setup.${ext}",
+      "uninstallDisplayName": "Project Launcher"
+    }
   },
   "devDependencies": {
     "@types/node": "^22.15.30",
     "concurrently": "^9.1.2",
     "cross-env": "^7.0.3",
     "electron": "^45.3.4",
+    "electron-builder": "^26.18.0",
     "typescript": "^5.8.3",
     "vite": "^8.3.8",
     "wait-on": "^8.0.3"
